@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planes y Materias - CRUD</title>
+  <style>
+    :root {
+      --bg: #0f172a; /* slate-900 */
+      --card: #111827; /* gray-900 */
+      --muted: #94a3b8; /* slate-400 */
+      --text: #e5e7eb; /* gray-200 */
+      --primary: #22c55e; /* green-500 */
+      --danger: #ef4444; /* red-500 */
+      --accent: #38bdf8; /* sky-400 */
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; background: linear-gradient(180deg, #0b1220, #0f172a); color: var(--text); }
+    header { padding: 24px; text-align: center; }
+    header h1 { margin: 0 0 6px; font-size: 28px; }
+    header p { margin: 0; color: var(--muted); }
+    main { max-width: 1100px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+    .card { background: rgba(17,24,39,.8); border: 1px solid rgba(255,255,255,.06); border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+    .card h2 { margin: 0; padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,.06); font-size: 18px; letter-spacing: .2px; }
+    .card .body { padding: 14px 16px; }
+    .row { display: grid; grid-template-columns: repeat(12, 1fr); gap: 10px; }
+    label { font-size: 12px; color: var(--muted); margin-bottom: 4px; display: block; }
+    input, select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.08); background: rgba(2,6,23,.6); color: var(--text); outline: none; }
+    input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56,189,248,.15); }
+    button { appearance: none; border: none; border-radius: 10px; padding: 10px 14px; color: #021018; font-weight: 600; background: linear-gradient(135deg, #22c55e, #16a34a); cursor: pointer; }
+    button.secondary { background: linear-gradient(135deg, #38bdf8, #0ea5e9); color: #031b2b; }
+    button.danger { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #260202; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .muted { color: var(--muted); }
+
+    table { width: 100%; border-collapse: collapse; overflow: hidden; border-radius: 10px; }
+    thead th { position: sticky; top: 0; background: rgba(3,7,18,.8); padding: 10px; font-size: 12px; color: var(--muted); border-bottom: 1px solid rgba(255,255,255,.08); text-align: left; }
+    tbody td { padding: 10px; border-bottom: 1px solid rgba(255,255,255,.06); font-size: 14px; }
+    tbody tr:hover { background: rgba(56,189,248,.06); }
+
+    .pagination { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; }
+    .pagination .pages { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill { padding: 8px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.08); background: rgba(2,6,23,.6); color: var(--text); font-size: 12px; }
+    .pill.active { background: var(--accent); color: #012436; border-color: transparent; }
+
+    @media (min-width: 900px) {
+      .col-12 { grid-column: span 12; }
+      .col-8 { grid-column: span 8; }
+      .col-4 { grid-column: span 4; }
+      .col-6 { grid-column: span 6; }
+      .col-3 { grid-column: span 3; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Planes y Materias</h1>
+    <p class="muted">Consumo de API REST (listar, buscar, crear, actualizar y eliminar)</p>
+  </header>
+
+  <main>
+    <section class="grid">
+      <div class="card col-8">
+        <h2>Listado</h2>
+        <div class="body">
+          <div class="toolbar" style="margin-bottom:10px">
+            <label class="pill">Total: <span id="totalCount">0</span></label>
+            <label class="pill">Página: <span id="pageInfo">1/1</span></label>
+            <div style="margin-left:auto; display:flex; gap:8px">
+              <button class="secondary" id="btnRefresh">Refrescar</button>
+            </div>
+          </div>
+
+          <div style="overflow:auto; max-height: 55vh;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Plan</th>
+                  <th>Grado</th>
+                  <th>Clave</th>
+                  <th>Materia</th>
+                  <th>H. Prácticas</th>
+                  <th>H. Teóricas</th>
+                  <th>Créditos</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="pagination">
+            <div class="pages" id="pageButtons"></div>
+            <div class="toolbar">
+              <select id="pageSize">
+                <option value="10">10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+              <span class="muted">por página</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card col-4">
+        <h2>Búsqueda</h2>
+        <div class="body">
+          <div class="row">
+            <div class="col-6">
+              <label for="searchPlan">Clave de Plan</label>
+              <input type="number" id="searchPlan" placeholder="p.ej. 666" />
+            </div>
+            <div class="col-6">
+              <label for="searchClave">Clave de Materia</label>
+              <input type="number" id="searchClave" placeholder="p.ej. 666666" />
+            </div>
+            <div class="col-12" style="display:flex; gap:8px; margin-top:6px">
+              <button class="secondary" id="btnSearch">Buscar</button>
+              <button id="btnClearSearch">Limpiar</button>
+            </div>
+            <div class="col-12">
+              <pre id="searchResult" class="muted" style="white-space:pre-wrap;background:rgba(2,6,23,.6); padding:8px; border-radius:8px; border:1px solid rgba(255,255,255,.06); min-height:48px"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card col-4">
+        <h2>Crear</h2>
+        <div class="body">
+          <form id="formCreate" class="row">
+            <div class="col-6">
+              <label>Plan</label>
+              <input required name="cve_plan" type="number" />
+            </div>
+            <div class="col-6">
+              <label>Grado</label>
+              <input required name="grado" />
+            </div>
+            <div class="col-6">
+              <label>Clave</label>
+              <input required name="clave" type="number" />
+            </div>
+            <div class="col-6">
+              <label>Materia</label>
+              <input required name="materia" />
+            </div>
+            <div class="col-4">
+              <label>H. Prác.</label>
+              <input required name="horas_prac" type="number" />
+            </div>
+            <div class="col-4">
+              <label>H. Teo.</label>
+              <input required name="horas_teo" type="number" />
+            </div>
+            <div class="col-4">
+              <label>Créditos</label>
+              <input required name="creditos" type="number" />
+            </div>
+            <div class="col-12" style="display:flex; gap:8px; margin-top:6px">
+              <button type="submit">Crear</button>
+            </div>
+            <div class="col-12">
+              <small id="createMsg" class="muted"></small>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card col-4">
+        <h2>Actualizar</h2>
+        <div class="body">
+          <form id="formUpdate" class="row">
+            <div class="col-6">
+              <label>Plan</label>
+              <input required name="cve_plan" type="number" />
+            </div>
+            <div class="col-6">
+              <label>Grado</label>
+              <input required name="grado" />
+            </div>
+            <div class="col-6">
+              <label>Clave</label>
+              <input required name="clave" type="number" />
+            </div>
+            <div class="col-6">
+              <label>Materia</label>
+              <input required name="materia" />
+            </div>
+            <div class="col-4">
+              <label>H. Prác.</label>
+              <input required name="horas_prac" type="number" />
+            </div>
+            <div class="col-4">
+              <label>H. Teo.</label>
+              <input required name="horas_teo" type="number" />
+            </div>
+            <div class="col-4">
+              <label>Créditos</label>
+              <input required name="creditos" type="number" />
+            </div>
+            <div class="col-12" style="display:flex; gap:8px; margin-top:6px">
+              <button type="submit" class="secondary">Actualizar</button>
+            </div>
+            <div class="col-12">
+              <small id="updateMsg" class="muted"></small>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card col-4">
+        <h2>Eliminar</h2>
+        <div class="body">
+          <form id="formDelete" class="row">
+            <div class="col-6">
+              <label>Plan</label>
+              <input required name="cve_plan" type="number" />
+            </div>
+            <div class="col-6">
+              <label>Clave</label>
+              <input required name="clave" type="number" />
+            </div>
+            <div class="col-12" style="display:flex; gap:8px; margin-top:6px">
+              <button type="submit" class="danger">Eliminar</button>
+            </div>
+            <div class="col-12">
+              <small id="deleteMsg" class="muted"></small>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      all: [],
+      page: 1,
+      size: 10,
+    };
+
+    const el = (id) => document.getElementById(id);
+
+    function qs(form) {
+      return Object.fromEntries(new FormData(form).entries());
+    }
+
+    function toNumberOrString(v) {
+      if (v === null || v === undefined) return '';
+      const n = Number(v);
+      return Number.isFinite(n) ? n : String(v);
+    }
+
+    // Helpers de buenas prácticas para validar respuestas
+    async function okJson(res) {
+      if (!res.ok) throw new Error(await res.text());
+      return res.json();
+    }
+    async function okText(res) {
+      const t = await res.text();
+      if (!res.ok) throw new Error(t || 'Error');
+      return t;
+    }
+
+    function render() {
+      const start = (state.page - 1) * state.size;
+      const end = start + state.size;
+      const slice = state.all.slice(start, end);
+
+      const tbody = el('tableBody');
+      tbody.innerHTML = slice.map(row => {
+        const { cve_plan, grado, clave, materia, horas_prac, horas_teo, creditos } = row;
+        return `<tr>
+          <td>${toNumberOrString(cve_plan)}</td>
+          <td>${grado ?? ''}</td>
+          <td>${toNumberOrString(clave)}</td>
+          <td>${materia ?? ''}</td>
+          <td>${toNumberOrString(horas_prac)}</td>
+          <td>${toNumberOrString(horas_teo)}</td>
+          <td>${toNumberOrString(creditos)}</td>
+        </tr>`;
+      }).join('');
+
+      el('totalCount').textContent = state.all.length;
+      const totalPages = Math.max(1, Math.ceil(state.all.length / state.size));
+      el('pageInfo').textContent = `${state.page}/${totalPages}`;
+
+      const pages = el('pageButtons');
+      pages.innerHTML = '';
+      function addBtn(label, page, active=false) {
+        const b = document.createElement('button');
+        b.className = 'pill' + (active ? ' active' : '');
+        b.textContent = label;
+        b.addEventListener('click', () => { state.page = page; render(); });
+        pages.appendChild(b);
+      }
+      addBtn('«', 1);
+      addBtn('‹', Math.max(1, state.page-1));
+      const win = 3;
+      const total = totalPages;
+      const from = Math.max(1, state.page - win);
+      const to = Math.min(total, state.page + win);
+      for (let p = from; p <= to; p++) addBtn(String(p), p, p === state.page);
+      addBtn('›', Math.min(total, state.page+1));
+      addBtn('»', total);
+    }
+
+    async function api(action, payload) {
+      const opts = { headers: { 'Content-Type': 'application/json' } };
+      const API_BASE = '/api';
+      if (action === 'list') {
+        return fetch(`${API_BASE}/list`).then(okJson);
+      }
+      if (action === 'search') {
+        const params = new URLSearchParams(payload);
+        return fetch(`${API_BASE}/search?${params.toString()}`).then(okText);
+      }
+      // create/update/delete usan POST JSON
+      opts.method = 'POST';
+      opts.body = JSON.stringify(payload || {});
+      return fetch(`${API_BASE}/${action}`, opts).then(okText);
+    }
+
+    async function load() {
+      try {
+        const data = await api('list');
+        state.all = Array.isArray(data?.body) ? data.body : (Array.isArray(data) ? data : []);
+        state.page = 1;
+        render();
+      } catch (e) {
+        console.error(e);
+        alert('Error al cargar el listado. Asegúrese de ejecutar el servidor Python (Flask) app.py.');
+      }
+    }
+
+    // Event handlers
+    el('pageSize').addEventListener('change', (e) => {
+      state.size = Number(e.target.value) || 10;
+      state.page = 1;
+      render();
+    });
+
+    el('btnRefresh').addEventListener('click', load);
+
+    el('btnSearch').addEventListener('click', async () => {
+      const cve_plan = el('searchPlan').value.trim();
+      const clave = el('searchClave').value.trim();
+      if (!cve_plan || !clave) { el('searchResult').textContent = 'Proporcione Plan y Clave.'; return; }
+      el('searchResult').textContent = 'Buscando...';
+      const res = await api('search', { cve_plan, clave });
+      el('searchResult').textContent = res || '';
+    });
+
+    el('btnClearSearch').addEventListener('click', () => {
+      el('searchPlan').value = '';
+      el('searchClave').value = '';
+      el('searchResult').textContent = '';
+    });
+
+    el('formCreate').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      el('createMsg').textContent = 'Enviando...';
+      const payload = qs(ev.target);
+      const res = await api('create', payload);
+      el('createMsg').textContent = res || '';
+      load();
+      ev.target.reset();
+    });
+
+    el('formUpdate').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      el('updateMsg').textContent = 'Enviando...';
+      const payload = qs(ev.target);
+      const res = await api('update', payload);
+      el('updateMsg').textContent = res || '';
+      load();
+    });
+
+    el('formDelete').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      el('deleteMsg').textContent = 'Enviando...';
+      const payload = qs(ev.target);
+      const res = await api('delete', payload);
+      el('deleteMsg').textContent = res || '';
+      load();
+      ev.target.reset();
+    });
+
+    // Init
+    load();
+  </script>
+</body>
+</html>

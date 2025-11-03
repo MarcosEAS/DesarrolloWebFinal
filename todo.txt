@@ -1,0 +1,20 @@
+Tareas a Realizar
+Consumir Servicios RESTful API ().
+https://pycsoftwaremx.com/david/rest_api_alu_materias_daw/api/lista_planes_materias.php
+PHP CRUD API
+    • GET - https://pycsoftwaremx.com/david/rest_api_alu_materias_daw/api/lista_planes_materias.php Fetch ALL Records
+        ◦ Listar en una tabla (con paginación)
+    • GET - https://pycsoftwaremx.com/david/rest_api_alu_materias_daw/api/busca_plan_materia.php?cve_plan=666&clave=666666
+    • Fetch Single Record
+        ◦ Realizar búsqueda de datos en con un formulario o mostrar la información específica.
+    • POST - https://pycsoftwaremx.com/david/rest_api_alu_materias_daw/api/create_materia.php
+    •  Create Record
+        ◦ Insertar con formulario registros.
+    • POST - https://pycsoftwaremx.com/david/rest_api_alu_materias_daw/api/update_materia.php
+    •  Update Record
+        ◦ Actualizar con formulario Registros
+    • DELETE - https://pycsoftwaremx.com/david/rest_api_alu_materias_daw/api/delete_materia.php
+    •  Remove Records
+        ◦ Borrar Registros por medio de aplicación.
+
+

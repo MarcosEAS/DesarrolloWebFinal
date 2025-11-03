@@ -1,0 +1,12 @@
+PHP REST API
+API desarrollado en PHP 7 y MySQL es una RESTful API con MySQL base de datos. Utilizando PDO para la conexión. Esto al final es transparente para el que lo utiliza, al desarrollador solo le interesan las peticiones http y respuestas json que puede realizar con la información.  
+PHP CRUD API
+    • GET - https://pycsoftwaremx.com/david/rest_api_alu_materias_daw/api/lista_planes_materias.php Fetch ALL Records
+    • GET - https://pycsoftwaremx.com/david/rest_api_alu_materias_daw/api/busca_plan_materia.php?cve_plan=666&clave=666666
+    • Fetch Single Record
+    • POST - https://pycsoftwaremx.com/david/rest_api_alu_materias_daw/api/create_materia.php
+    •  Create Record
+    • POST - https://pycsoftwaremx.com/david/rest_api_alu_materias_daw/api/update_materia.php
+    •  Update Record
+    • DELETE - https://pycsoftwaremx.com/david/rest_api_alu_materias_daw/api/delete_materia.php
+    •  Remove Records

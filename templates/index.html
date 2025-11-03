@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planes y Materias - CRUD</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  <header>
+    <h1>Planes y Materias</h1>
+    <p class="muted">Consumo de API REST (listar, buscar, crear, actualizar y eliminar)</p>
+  </header>
+
+  <main>
+    <section class="grid">
+      <div class="card col-8">
+        <h2>Listado</h2>
+        <div class="body">
+          <div class="toolbar" style="margin-bottom:10px">
+            <label class="pill">Total: <span id="totalCount">0</span></label>
+            <label class="pill">Página: <span id="pageInfo">1/1</span></label>
+            <div style="margin-left:auto; display:flex; gap:8px">
+              <button class="secondary" id="btnRefresh">Refrescar</button>
+            </div>
+          </div>
+
+          <div style="overflow:auto; max-height: 55vh;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Plan</th>
+                  <th>Grado</th>
+                  <th>Clave</th>
+                  <th>Materia</th>
+                  <th>H. Prácticas</th>
+                  <th>H. Teóricas</th>
+                  <th>Créditos</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="pagination">
+            <div class="pages" id="pageButtons"></div>
+            <div class="toolbar">
+              <select id="pageSize">
+                <option value="10">10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+              <span class="muted">por página</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card col-4">
+        <h2>Búsqueda</h2>
+        <div class="body">
+          <div class="row">
+            <div class="col-6">
+              <label for="searchPlan">Clave de Plan</label>
+              <input type="number" id="searchPlan" placeholder="p.ej. 666" />
+            </div>
+            <div class="col-6">
+              <label for="searchClave">Clave de Materia</label>
+              <input type="number" id="searchClave" placeholder="p.ej. 666666" />
+            </div>
+            <div class="col-12" style="display:flex; gap:8px; margin-top:6px">
+              <button class="secondary" id="btnSearch">Buscar</button>
+              <button id="btnClearSearch">Limpiar</button>
+            </div>
+            <div class="col-12">
+              <div id="searchResult" class="resultBox muted"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card col-4">
+        <h2>Crear</h2>
+        <div class="body">
+          <form id="formCreate" class="row">
+            <div class="col-6">
+              <label>Plan</label>
+              <input required name="cve_plan" type="number" />
+            </div>
+            <div class="col-6">
+              <label>Grado</label>
+              <input required name="grado" />
+            </div>
+            <div class="col-6">
+              <label>Clave</label>
+              <input required name="clave" type="number" />
+            </div>
+            <div class="col-6">
+              <label>Materia</label>
+              <input required name="materia" />
+            </div>
+            <div class="col-4">
+              <label>H. Prác.</label>
+              <input required name="horas_prac" type="number" />
+            </div>
+            <div class="col-4">
+              <label>H. Teo.</label>
+              <input required name="horas_teo" type="number" />
+            </div>
+            <div class="col-4">
+              <label>Créditos</label>
+              <input required name="creditos" type="number" />
+            </div>
+            <div class="col-12" style="display:flex; gap:8px; margin-top:6px">
+              <button type="submit">Crear</button>
+            </div>
+            <div class="col-12">
+              <small id="createMsg" class="muted"></small>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card col-4">
+        <h2>Actualizar</h2>
+        <div class="body">
+          <form id="formUpdate" class="row">
+            <div class="col-6">
+              <label>Plan</label>
+              <input required name="cve_plan" type="number" />
+            </div>
+            <div class="col-6">
+              <label>Grado</label>
+              <input required name="grado" />
+            </div>
+            <div class="col-6">
+              <label>Clave</label>
+              <input required name="clave" type="number" />
+            </div>
+            <div class="col-6">
+              <label>Materia</label>
+              <input required name="materia" />
+            </div>
+            <div class="col-4">
+              <label>H. Prác.</label>
+              <input required name="horas_prac" type="number" />
+            </div>
+            <div class="col-4">
+              <label>H. Teo.</label>
+              <input required name="horas_teo" type="number" />
+            </div>
+            <div class="col-4">
+              <label>Créditos</label>
+              <input required name="creditos" type="number" />
+            </div>
+            <div class="col-12" style="display:flex; gap:8px; margin-top:6px">
+              <button type="submit" class="secondary">Actualizar</button>
+            </div>
+            <div class="col-12">
+              <small id="updateMsg" class="muted"></small>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card col-4">
+        <h2>Eliminar</h2>
+        <div class="body">
+          <form id="formDelete" class="row">
+            <div class="col-6">
+              <label>Plan</label>
+              <input required name="cve_plan" type="number" />
+            </div>
+            <div class="col-6">
+              <label>Clave</label>
+              <input required name="clave" type="number" />
+            </div>
+            <div class="col-12" style="display:flex; gap:8px; margin-top:6px">
+              <button type="submit" class="danger">Eliminar</button>
+            </div>
+            <div class="col-12">
+              <small id="deleteMsg" class="muted"></small>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
